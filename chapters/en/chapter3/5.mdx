@@ -267,6 +267,31 @@ training_args = TrainingArguments(
 )
 ```
 
+### Runnable Concept Example: Two-Step Divergence Check[[runnable-divergence-check]]
+
+For a minimal local demonstration using **simulated (mock) loss histories** instead of a live `Trainer` run, see [`chapters/en/chapter3/applied-labs/r16-t001/example.py`](applied-labs/r16-t001/example.py) ([README](applied-labs/r16-t001/README.md), [tests](applied-labs/r16-t001/test_example.py)). It checks the explicit teaching rule: flag divergence when training loss falls while validation loss rises over the last two steps.
+
+Run the simulated fixtures locally with Python 3:
+
+```bash
+python3 chapters/en/chapter3/applied-labs/r16-t001/example.py
+```
+
+Expected output for the two simulated fixtures (`train = [0.8, 0.5, 0.3]` against diverging `val = [0.9, 0.6, 0.7]` vs. decreasing `val = [0.9, 0.6, 0.4]`):
+
+```text
+diverging_fixture (simulated): diverging=True, status=overfitting_divergence, last_step=3, train_delta=-0.2, val_delta=0.1
+healthy_fixture (simulated): diverging=False, status=no_divergence, last_step=3, train_delta=-0.2, val_delta=-0.2
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter3/applied-labs/r16-t001 -p "test_*.py"
+```
+
+**Scope and limitations:** This local heuristic only inspects the final two steps on small mocked lists. Unlike `EarlyStoppingCallback(early_stopping_patience=3)` on a real training loop, it does not smooth noisy evaluation spikes or wait across multiple patience steps.
+
 ## Key Takeaways[[key-takeaways]]
 
 Understanding learning curves is crucial for becoming an effective machine learning practitioner. These visual tools provide immediate feedback about your model's training progress and help you make informed decisions about when to stop training, adjust hyperparameters, or try different approaches. With practice, you'll develop an intuitive understanding of what healthy learning curves look like and how to address issues when they arise. 
