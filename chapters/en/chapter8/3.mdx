@@ -160,5 +160,38 @@ If you've ever tried to debug someone else's code, you've probably first tried t
 <img src="https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter8/forum-topic05.png" alt="The final version of our forum topic." width="100%"/>
 </div>
 
+### Runnable Concept Example: Minimal Reproducible Error Report[[runnable-reproducible-error-report]]
+
+For a minimal local demonstration using **simulated (mock) token-length fixtures** instead of downloading `distilbert-base-uncased` or running PyTorch, see [`chapters/en/chapter8/applied-labs/r16-t002/example.py`](applied-labs/r16-t002/example.py) ([README](applied-labs/r16-t002/README.md), [tests](applied-labs/r16-t002/test_example.py)). It models the `max_length = 512` boundary using the smallest valid (`1` token), boundary (`512` tokens), and smallest invalid (`513` tokens) inputs, and prints a five-field diagnostic report (`environment`, `exact_command`, `expected_result`, `actual_result`, `traceback`) without secrets.
+
+Run the simulated fixtures and structured report locally with Python 3:
+
+```bash
+python3 chapters/en/chapter8/applied-labs/r16-t002/example.py
+```
+
+Expected summary for the boundary fixtures (`1` and `512` succeed; `513` raises `IndexError` and produces the full traceback):
+
+```text
+valid (simulated): status=ok, token_count=1, max_length=512
+boundary (simulated): status=ok, token_count=512, max_length=512
+invalid (simulated): token_count=513, max_length=512
+```
+
+To reproduce the uncaught exception in a fresh process, and then confirm that removing the 513th token fixes it:
+
+```bash
+python3 chapters/en/chapter8/applied-labs/r16-t002/example.py --case invalid
+python3 chapters/en/chapter8/applied-labs/r16-t002/example.py --case boundary
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter8/applied-labs/r16-t002 -p "test_*.py"
+```
+
+**Scope and limitations:** This local fixture uses a simulated Python length check (`len(tokens) > 512`) rather than real `AutoTokenizer` / `AutoModel` tensor indexing, and does not exercise PyTorch internals, GPU memory, or live Hugging Face Hub downloads.
+
 This topic now contains quite a lot of information, and it's written in a way that is much more likely to attract the attention of the community and get a helpful answer. With these basic guidelines, you can now create great topics to find the answers to your 🤗 Transformers questions!
 
