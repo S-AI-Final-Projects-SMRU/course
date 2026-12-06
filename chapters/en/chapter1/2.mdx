@@ -50,3 +50,30 @@ However, LLMs also have important limitations:
 Computers don't process information in the same way as humans. For example, when we read the sentence "I am hungry," we can easily understand its meaning. Similarly, given two sentences such as "I am hungry" and "I am sad," we're able to easily determine how similar they are. For machine learning (ML) models, such tasks are more difficult. The text needs to be processed in a way that enables the model to learn from it. And because language is complex, we need to think carefully about how this processing must be done. There has been a lot of research done on how to represent text, and we will look at some methods in the next chapter.
 
 Even with the advances in LLMs, many fundamental challenges remain. These include understanding ambiguity, cultural context, sarcasm, and humor. LLMs address these challenges through massive training on diverse datasets, but still often fall short of human-level understanding in many complex scenarios.
+
+### Runnable Concept Example: Token-Budget Preflight Comparison[[runnable-token-budget-preflight]]
+
+For a minimal local demonstration of context-window limits using a **whitespace teaching approximation** (not a model's real subword tokenizer), see [`chapters/en/chapter1/applied-labs/r16-t003/example.py`](applied-labs/r16-t003/example.py) ([README](applied-labs/r16-t003/README.md), [tests](applied-labs/r16-t003/test_example.py)). It compares a direct token-partitioning preflight check against a simpler independent `min`/`max`/slice calculation and an expected-result table on identical inputs.
+
+Run the local comparison fixtures with Python 3:
+
+```bash
+python3 chapters/en/chapter1/applied-labs/r16-t003/example.py
+```
+
+Expected output (showing `budget=3` with `"one two three four"`, exact fit, empty input, and `budget=0`):
+
+```text
+over_budget (whitespace_teaching_approximation): budget=3, retained=['one', 'two', 'three'], removed_count=1, truncated=True, match=True
+exact_budget (whitespace_teaching_approximation): budget=3, retained=['one', 'two', 'three'], removed_count=0, truncated=False, match=True
+empty_input (whitespace_teaching_approximation): budget=3, retained=[], removed_count=0, truncated=False, match=True
+zero_budget (whitespace_teaching_approximation): budget=0, retained=[], removed_count=2, truncated=True, match=True
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter1/applied-labs/r16-t003 -p "test_*.py"
+```
+
+**Scope and limitations:** Splitting on whitespace (`str.split()`) is a teaching approximation only—real LLM tokenizers (BPE, WordPiece, SentencePiece) split words into subwords and special tokens. This local fixture requires no model download, GPU, or external API.
