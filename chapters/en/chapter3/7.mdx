@@ -25,3 +25,29 @@ In this quiz, you will be asked to select the correct answer from a list of opti
 	width="850"
 	height="450"
 ></iframe>
+
+## Runnable Concept Example: Security-Scenario Rubric & State Trace[[runnable-security-rubric]]
+
+For a minimal local demonstration of automated structural grading alongside human review using **simulated fictional scenarios**, see [`chapters/en/chapter3/applied-labs/r16-t004/example.py`](applied-labs/r16-t004/example.py) ([README](applied-labs/r16-t004/README.md), [tests](applied-labs/r16-t004/test_example.py)). It checks three fictional Chapter 3 scenarios (`asset`, `threat`, `control`, `residual_risk`), records the intermediate state after each step, and verifies the invariant linking that trace to the final verdict (`pass`, `fail`, or `review`).
+
+Run the local scenarios with Python 3:
+
+```bash
+python3 chapters/en/chapter3/applied-labs/r16-t004/example.py
+```
+
+Expected output:
+
+```text
+complete_pass (simulated): status=pass, missing=[], overlap=['model', 'weights'], invariant_ok=True, trace=[required_fields_check=pending -> threat_control_alignment_check=pending -> finalize_verdict=pass]
+missing_asset_fail (simulated): status=fail, missing=['asset'], overlap=[], invariant_ok=True, trace=[required_fields_check=fail -> threat_control_alignment_check=fail -> finalize_verdict=fail]
+unrelated_control_review (simulated): status=review, missing=[], overlap=[], invariant_ok=True, trace=[required_fields_check=pending -> threat_control_alignment_check=review -> finalize_verdict=review]
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter3/applied-labs/r16-t004 -p "test_*.py"
+```
+
+**Scope and limitations:** This local checker verifies only structural completeness and keyword overlap between `threat` and `control`. Human review is still required to judge whether an explanation is technically sound; the fixture does not interact with the live quiz Space or make claims about real security postures or model performance.
