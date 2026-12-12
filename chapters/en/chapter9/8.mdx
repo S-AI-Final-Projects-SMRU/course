@@ -22,3 +22,29 @@ If you want to learn more about Gradio you can
 - Take a look at [Demos](https://github.com/gradio-app/gradio/tree/main/demo) in the repo, there are quite a lot of examples there.
 - See the [Guides](https://gradio.app/guides/) page, where you can find guides about cool and advanced features.
 - Check the [Docs](https://gradio.app/docs/) page to learn the details.
+
+## Runnable Concept Example: UI Callback Contract & Offline Service Adapter[[runnable-ui-callback-contract]]
+
+To test a Gradio-style prediction callback contract locally without launching a web server or calling a live Hub model/Space, see [`chapters/en/chapter9/applied-labs/r16-t005/example.py`](applied-labs/r16-t005/example.py) ([README](applied-labs/r16-t005/README.md), [tests](applied-labs/r16-t005/test_example.py)). It isolates a pure text-analysis callback (`run_text_analysis_callback`) from an injectable callable service dependency (`local_text_adapter`) and validates both input types and output schema independently of Gradio.
+
+Run the **simulated local adapter** fixtures with Python 3:
+
+```bash
+python3 chapters/en/chapter9/applied-labs/r16-t005/example.py
+```
+
+Expected output:
+
+```text
+normal (simulated local adapter): input='red red apple' -> word_count=3, unique_count=2
+empty (simulated local adapter): input='' -> word_count=0, unique_count=0
+nonstring (simulated local adapter): input=123 -> rejected (Expected str input, got int.)
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter9/applied-labs/r16-t005 -p "test_*.py"
+```
+
+**Scope and limitations:** This example uses a **simulated deterministic local adapter** (`str.split()` whitespace counting) to verify callback signature, non-string rejection, and output schema (`word_count`, `unique_count`). It does **not** establish real Gradio server/widget rendering, browser event handling, network latency or timeouts, authentication/rate limits, or live ML model/Space performance.
