@@ -175,3 +175,34 @@ by passing in the `optional` parameter as `True`, we allow the user to either
 provide a microphone or an audio file (or neither, but that will return an error message).
 
 Keep going to see how to share your interface with others!
+
+## Runnable Concept Example: Interface Callback Contract & Worked Walkthrough[[runnable-interface-callback-contract]]
+
+To inspect how a Gradio `Interface(fn, inputs, outputs)` callback validates inputs and outputs independently of the UI server using **simulated local fixtures**, see [`chapters/en/chapter9/applied-labs/r16-t007/example.py`](applied-labs/r16-t007/example.py) ([README](applied-labs/r16-t007/README.md), [tests](applied-labs/r16-t007/test_example.py)).
+
+Worked input-to-output trace (`analyze_text`):
+1. `"red red apple"` (`str`) -> whitespace tokens `['red', 'red', 'apple']` -> `word_count=3`, `unique_count=2`.
+2. `""` (empty `str`) -> tokens `[]` -> `word_count=0`, `unique_count=0`.
+3. `123` (non-`str`) -> rejected by `validate_text_input` with `TypeError: Expected str input, got int.`.
+
+Run the **simulated local callback** fixtures with Python 3:
+
+```bash
+python3 chapters/en/chapter9/applied-labs/r16-t007/example.py
+```
+
+Expected output:
+
+```text
+normal (simulated local callback): input='red red apple' -> tokens=['red', 'red', 'apple'] -> word_count=3, unique_count=2
+empty (simulated local callback): input='' -> tokens=[] -> word_count=0, unique_count=0
+nonstring (simulated local callback): input=123 -> rejected (Expected str input, got int.)
+```
+
+Run the regression tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter9/applied-labs/r16-t007 -p "test_*.py"
+```
+
+**Scope and limitations:** This example simulates the `fn` callback boundary locally with Python's standard library (`str.split()`). It does **not** launch a Gradio web server, render `gr.Interface` browser widgets or audio/file components, or run live `transformers` pipelines.
