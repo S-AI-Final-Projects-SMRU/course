@@ -229,3 +229,32 @@ dataset[0]
 		},
 	]}
 />
+
+## Runnable Concept Example: Geofence Membership, Failure & Recovery[[runnable-geofence-failure-recovery]]
+
+To practice record-level validation, inclusive boundary checks, and error recovery on structured tabular records (mirroring `Dataset.filter()` predicates and schema checks from Chapter 5) using **simulated local fixtures**, see [`chapters/en/chapter5/applied-labs/r16-t008/example.py`](applied-labs/r16-t008/example.py) ([README](applied-labs/r16-t008/README.md), [tests](applied-labs/r16-t008/test_example.py)). It evaluates `(latitude, longitude)` records against an **inclusive rectangular teaching geofence** (`latitude [10, 20]`, `longitude [70, 80]`), rejects invalid or missing values (`lat=100`, `lat=None`) with an explicit error, and recovers on the next valid record `(15, 75)`.
+
+Run the **simulated rectangular fixture** with Python 3:
+
+```bash
+python3 chapters/en/chapter5/applied-labs/r16-t008/example.py
+```
+
+Expected output:
+
+```text
+normal_inside (simulated rectangular fixture): coords=(15, 75) -> status=inside
+boundary_corner (simulated rectangular fixture): coords=(10, 70) -> status=inside
+outside_north (simulated rectangular fixture): coords=(21, 75) -> status=outside
+invalid_latitude (simulated rectangular fixture): coords=(100, 75) -> status=rejected, error=Invalid latitude 100: must be within [-90, 90].
+missing_latitude (simulated rectangular fixture): coords=(None, 75) -> status=rejected, error=Missing latitude: coordinate value cannot be None.
+recovery_valid (simulated rectangular fixture): coords=(15, 75) -> status=inside, recovered_after_error=True
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter5/applied-labs/r16-t008 -p "test_*.py"
+```
+
+**Scope and limitations:** This **rectangular fixture is not a spherical-distance model** (it does not compute great-circle/Haversine or geodesic distances and ignores Earth curvature). It runs on static local fixtures using Python's standard library only, with no GPS hardware, live mapping API, or Hub dataset access.
