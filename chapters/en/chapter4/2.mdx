@@ -93,3 +93,29 @@ model = TFAutoModelForMaskedLM.from_pretrained("camembert-base")
 
 > [!TIP]
 > When using a pretrained model, make sure to check how it was trained, on which datasets, its limits, and its biases. All of this information should be indicated on its model card.
+
+## Runnable Concept Example: Pretrained Model Decision Table & Refactor[[runnable-pretrained-decision-table]]
+
+For an offline worked decision example based on this section using **simulated local fixtures**, see [`chapters/en/chapter4/applied-labs/r16-t006/example.py`](applied-labs/r16-t006/example.py) ([README](applied-labs/r16-t006/README.md), [tests](applied-labs/r16-t006/test_example.py)). It models three scenarios—`normal` (`camembert-base` on `fill-mask`), `boundary` (`camembert-base` mismatched onto `text-classification`), and `missing_info` (missing task/model-card verification)—and proves before/after equivalence after extracting `find_missing_facts` from `decide_pretrained_baseline`.
+
+Run the **simulated local fixtures** with Python 3:
+
+```bash
+python3 chapters/en/chapter4/applied-labs/r16-t006/example.py
+```
+
+Expected output:
+
+```text
+normal (simulated local fixture): decision=use_auto_class, missing_facts=[], equivalent=True
+boundary (simulated local fixture): decision=reject_task_mismatch, missing_facts=[], equivalent=True
+missing_info (simulated local fixture): decision=review_missing_info, missing_facts=['checkpoint_task', 'has_model_card_limits'], equivalent=True
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter4/applied-labs/r16-t006 -p "test_*.py"
+```
+
+**Scope and limitations:** This **simulated local decision table** uses Python's standard library only to check static scenario facts, expected decisions, and before/after refactor equivalence; human review still verifies that each rationale matches the lesson. It does **not** connect to the Hugging Face Hub, read live model cards, download checkpoints, or run PyTorch/TensorFlow inference.
