@@ -353,3 +353,32 @@ Answer: pytorch, tensorflow, and jax
 ```
 
 Nice, it worked! This is a great example of how useful Stack Overflow can be: by identifying a similar problem, we were able to benefit from the experience of others in the community. However, a search like this won't always yield a relevant answer, so what can you do in such cases? Fortunately, there is a welcoming community of developers on the [Hugging Face forums](https://discuss.huggingface.co/) that can help you out! In the next section, we'll take a look at how you can craft good forum questions that are likely to get answered.
+
+## Runnable Concept Example: Token-Budget Preflight & Scenario Assessment[[runnable-token-budget-preflight]]
+
+To practice catching invalid inputs before pipeline execution using a **simulated whitespace-token preflight fixture**, see [`chapters/en/chapter8/applied-labs/r16-t010/example.py`](applied-labs/r16-t010/example.py) ([README](applied-labs/r16-t010/README.md), [tests](applied-labs/r16-t010/test_example.py)). It checks prompt length against a non-negative budget, reports retained tokens and truncation, rejects negative budgets, and verifies three applied questions (`predict an output`, `diagnose a failure`, and `choose a boundary policy`) with executable checks.
+
+Run the **whitespace teaching approximation** fixtures and applied-question checks with Python 3:
+
+```bash
+python3 chapters/en/chapter8/applied-labs/r16-t010/example.py
+```
+
+Expected output:
+
+```text
+over_budget (whitespace_teaching_approximation_not_real_tokenizer): retained=['one', 'two', 'three'], removed_count=1, truncated=True
+empty_input (whitespace_teaching_approximation_not_real_tokenizer): retained=[], removed_count=0, truncated=False
+negative_budget (whitespace_teaching_approximation_not_real_tokenizer): rejected (budget must be non-negative, got -1.)
+question predict_output [predict an output]: verified=True -> retained_tokens=['one', 'two', 'three'], removed_count=1, truncated=True
+question diagnose_failure [diagnose a failure]: verified=True -> Raises ValueError because negative budgets are invalid preflight inputs.
+question boundary_policy [choose a boundary policy]: verified=True -> Truncate only when len(tokens) > budget (strictly greater than).
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter8/applied-labs/r16-t010 -p "test_*.py"
+```
+
+**Scope and limitations:** This local fixture uses Python's `str.split()` as a **teaching approximation, not the model's real tokenizer** (it omits subword BPE/WordPiece tokenization, special tokens, and tensor conversion). It runs using Python's standard library only, without `transformers`, PyTorch/TensorFlow, or Hugging Face Hub access.
