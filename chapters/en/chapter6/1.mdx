@@ -17,3 +17,32 @@ Topics we will cover include:
 * How to build a tokenizer from scratch with the 🤗 Tokenizers library and train it on some data
 
 The techniques introduced in this chapter will prepare you for the section in [Chapter 7](/course/chapter7/6) where we look at creating a language model for Python source code. Let's start by looking at what it means to "train" a tokenizer in the first place.
+
+## Runnable Concept Example: Tokenizer Selection Decision Table & Evaluation Experiment[[runnable-tokenizer-decision-experiment]]
+
+To practice deciding when to reuse a pretrained tokenizer versus train a new one using **simulated local fixtures**, see [`chapters/en/chapter6/applied-labs/r16-t009/example.py`](applied-labs/r16-t009/example.py) ([README](applied-labs/r16-t009/README.md), [tests](applied-labs/r16-t009/test_example.py)). It checks three decision scenarios (`normal`, `boundary`, `missing_info`) and runs a small controlled comparison across three **simulated toy tokenization configs** (`english_prose_vocab`, `compact_char_fallback`, `domain_adapted_vocab`).
+
+Run the **simulated local fixtures** and controlled experiment with Python 3:
+
+```bash
+python3 chapters/en/chapter6/applied-labs/r16-t009/example.py
+```
+
+Expected output:
+
+```text
+normal (simulated fixture): decision=reuse_pretrained_tokenizer, missing_facts=[]
+boundary (simulated fixture): decision=train_new_tokenizer, missing_facts=[]
+missing_info (simulated fixture): decision=review_missing_info, missing_facts=['same_domain_and_language', 'corpus_has_new_script_or_syntax']
+experiment english_prose_vocab (simulated toy vocab): vocab_size=3, unknown_rate=0.5, avg_tokens_per_sample=3.0, correctness_ok=True
+experiment compact_char_fallback (simulated toy vocab): vocab_size=20, unknown_rate=0.0, avg_tokens_per_sample=17.5, correctness_ok=True
+experiment domain_adapted_vocab (simulated toy vocab): vocab_size=12, unknown_rate=0.0, avg_tokens_per_sample=7.0, correctness_ok=True
+```
+
+Run the unit tests:
+
+```bash
+python3 -m unittest discover -s chapters/en/chapter6/applied-labs/r16-t009 -p "test_*.py"
+```
+
+**Scope and limitations:** This **simulated local decision table and toy experiment** uses Python's standard library only; human review is still required to confirm each scenario rationale follows the lesson. It measures deterministic token-coverage and length trade-offs only and makes **no claims about real-world model accuracy**, 🤗 Tokenizers algorithms, or live Hub corpora.
